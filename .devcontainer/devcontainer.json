@@ -1,0 +1,40 @@
+{
+    "name": "Azurite en NodeJS",
+    "build": {
+        "dockerfile": "Dockerfile",
+        "context": ".."
+    },
+    // Configurar las extensiones de VS Code necesarias
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-azuretools.vscode-azurestorage",
+                "orta.vscode-jest",
+                "hbenl.vscode-test-explorer"
+            ],
+            "settings": {
+                "workbench.colorTheme": "Tomorrow Night Blue",
+                "testExplorer.showOnRun": true
+            }
+        }
+    },
+    // Mapear los puertos de Azurite
+    "forwardPorts": [
+        10000,
+        10001,
+        10002
+    ],
+    "postCreateCommand": "npm install && npm install --save-dev jest ts-jest @types/jest",
+    // Iniciar Azurite automáticamente
+    "postStartCommand": "azurite --silent --location /storage/azurite --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0 &",
+    // Agregar GIT como feature de este devcontainer desde el GitHub Container Registry (ghcr.io)
+    // :1 es la versión de este feature
+    "features": {
+        "ghcr.io/devcontainers/features/git:1": {},
+        "ghcr.io/devcontainers/features/github-cli:1": {}
+    },
+    // Variables de entorno
+    "remoteEnv": {
+        "AZURITE_ACCOUNTS": "devstoreaccount1:Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw=="
+    }
+}

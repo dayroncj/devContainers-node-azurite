@@ -1,0 +1,25 @@
+{
+    "name": "blob-storage-app",
+    "version": "1.0.0",
+    "scripts": {
+        "test": "jest",
+        "test:watch": "jest --watch",
+        "azurite": "azurite --silent --location ./storage/azurite --debug ./storage/azurite/debug.log",
+        "test:ci": "npm run azurite:start && npm test && npm run azurite:stop",
+        "azurite:start": "docker run -d --name azurite -p 10000:10000 -p 10001:10001 -p 10002:10002 mcr.microsoft.com/azure-storage/azurite",
+        "azurite:stop": "docker stop azurite && docker rm azurite"
+    },
+    "dependencies": {
+        "@azure/storage-blob": "^12.17.0",
+        "dotenv": "^16.4.1"
+    },
+    "devDependencies": {
+        "@types/jest": "^29.5.14",
+        "@types/node": "^20.0.0",
+        "azurite": "^3.12.0",
+        "jest": "^29.7.0",
+        "ts-jest": "^29.4.1",
+        "ts-node": "10.9.2",
+        "typescript": "^5.0.0"
+    }
+}
