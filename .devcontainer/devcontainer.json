@@ -25,8 +25,10 @@
         10002
     ],
     "postCreateCommand": "npm install && npm install --save-dev jest ts-jest @types/jest",
+    
     // Iniciar Azurite automáticamente
     "postStartCommand": "azurite --silent --location /storage/azurite --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0 &",
+    
     // Agregar GIT como feature de este devcontainer desde el GitHub Container Registry (ghcr.io)
     // :1 es la versión de este feature
     "features": {

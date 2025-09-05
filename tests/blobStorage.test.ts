@@ -1,4 +1,3 @@
-import * as fs from 'fs';
 import * as path from 'path';
 import {
   createContainer,
@@ -11,36 +10,30 @@ import { BlobServiceClient } from '@azure/storage-blob';
 
 describe('Azure Blob Storage Operations', () => {
   const testContainerName = `test-container-${Date.now()}`;
-  const testBlobName = 'test-file.txt';
-  const testFilePath = path.join(__dirname, 'test-file.txt');
+  const testBlobName = 'X-Wing (T-65B).png';
+  const testFilePath = path.join(__dirname, `../src/img/${testBlobName}`);
   
   let blobServiceClient: BlobServiceClient;
 
   beforeAll(async () => {
-    // Crear archivo de prueba
-    fs.writeFileSync(testFilePath, 'Este es un archivo de prueba');
-    
-    // Inicializar cliente
+    // Iniciar una instancia de Azure Blob Service Client usando la cadena de conexión del entorno de pruebas
     const connectionString = process.env.AZURE_STORAGE_CONNECTION_STRING;
+
     if (!connectionString) {
       throw new Error('Connection string no configurada');
     }
+
     blobServiceClient = BlobServiceClient.fromConnectionString(connectionString);
   });
 
   afterAll(async () => {
-    // Limpiar: eliminar contenedor de prueba
-    try {
-      const containerClient = blobServiceClient.getContainerClient(testContainerName);
-      await containerClient.delete();
-    } catch (error) {
-      // Ignorar si no existe
-    }
-    
-    // Eliminar archivo de prueba
-    if (fs.existsSync(testFilePath)) {
-      fs.unlinkSync(testFilePath);
-    }
+    // // Limpiar: eliminar contenedor de prueba
+    // try {
+    //   const containerClient = blobServiceClient.getContainerClient(testContainerName);
+    //   await containerClient.delete();
+    // } catch (error) {
+    //   // Ignorar si no existe
+    // }
   });
 
   describe('createContainer', () => {
@@ -78,7 +71,6 @@ describe('Azure Blob Storage Operations', () => {
 
     it('debe subir un blob exitosamente', async () => {
       await uploadBlob(testContainerName, testBlobName, testFilePath);
-      
       const blobs = await listBlobs(testContainerName);
       expect(blobs).toContain(testBlobName);
     });
@@ -86,10 +78,6 @@ describe('Azure Blob Storage Operations', () => {
     it('debe sobrescribir un blob existente', async () => {
       // Primera subida
       await uploadBlob(testContainerName, testBlobName, testFilePath);
-      
-      // Modificar archivo
-      fs.writeFileSync(testFilePath, 'Contenido modificado');
-      
       // Segunda subida
       await expect(uploadBlob(testContainerName, testBlobName, testFilePath))
         .resolves.not.toThrow();
@@ -103,13 +91,12 @@ describe('Azure Blob Storage Operations', () => {
 
     it('debe listar blobs en un contenedor', async () => {
       // Subir múltiples blobs
-      await uploadBlob(testContainerName, 'file1.txt', testFilePath);
-      await uploadBlob(testContainerName, 'file2.txt', testFilePath);
-      
+      await uploadBlob(testContainerName, 'A-Wing (RZ-1).png', path.join(__dirname, '../src/img/A-Wing (RZ-1).png'));
+      await uploadBlob(testContainerName, 'ARC-170 Starfighter.png', path.join(__dirname, '../src/img/ARC-170 Starfighter.png'));
       const blobs = await listBlobs(testContainerName);
       expect(blobs).toHaveLength(2);
-      expect(blobs).toContain('file1.txt');
-      expect(blobs).toContain('file2.txt');
+      expect(blobs).toContain('A-Wing (RZ-1).png');
+      expect(blobs).toContain('ARC-170 Starfighter.png');
     });
 
     it('debe retornar array vacío para contenedor vacío', async () => {

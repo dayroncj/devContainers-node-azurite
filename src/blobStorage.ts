@@ -14,7 +14,19 @@ const blobServiceClient = BlobServiceClient.fromConnectionString(connectionStrin
 
 export async function createContainer(containerName: string) {
     const containerClient = blobServiceClient.getContainerClient(containerName);
-    await containerClient.createIfNotExists();
+    try {
+        const createResult = await containerClient.createIfNotExists();
+        const exists = await containerClient.exists();
+        
+        if (!exists) {
+            throw new Error(`No se pudo crear el contenedor ${containerName}`);
+        }
+        
+        return createResult;
+    } catch (error) {
+        console.error(`Error al crear contenedor ${containerName}:`, error);
+        throw error;
+    }
 }
 
 
