@@ -1,5 +1,6 @@
 import * as path from 'path';
 import {
+  getServiceClient,
   createContainer,
   listContainers,
   uploadBlob,
@@ -12,19 +13,21 @@ describe('Azure Blob Storage Operations', () => {
   const testContainerName = `test-container-${Date.now()}`;
   const testBlobName = 'X-Wing (T-65B).png';
   const testFilePath = path.join(__dirname, `../src/img/${testBlobName}`);
-  
-  let blobServiceClient: BlobServiceClient;
 
-  beforeAll(async () => {
-    // Iniciar una instancia de Azure Blob Service Client usando la cadena de conexión del entorno de pruebas
-    const connectionString = process.env.AZURE_STORAGE_CONNECTION_STRING;
+  // let blobServiceClient: BlobServiceClient;
 
-    if (!connectionString) {
-      throw new Error('Connection string no configurada');
-    }
+  // beforeAll(async () => {
+  //   // // Iniciar una instancia de Azure Blob Service Client usando la cadena de conexión del entorno de pruebas
+  //   // const connectionString = process.env.AZURE_STORAGE_CONNECTION_STRING;
 
-    blobServiceClient = BlobServiceClient.fromConnectionString(connectionString);
-  });
+  //   // if (!connectionString) {
+  //   //   throw new Error('Connection string no configurada');
+  //   // }
+
+  //   // blobServiceClient = BlobServiceClient.fromConnectionString(connectionString);
+
+  //   blobServiceClient = getServiceClient();
+  // });
 
   afterAll(async () => {
     // // Limpiar: eliminar contenedor de prueba
@@ -39,7 +42,7 @@ describe('Azure Blob Storage Operations', () => {
   describe('createContainer', () => {
     it('debe crear un contenedor exitosamente', async () => {
       await createContainer(testContainerName);
-      
+
       const containers = await listContainers();
       expect(containers).toContain(testContainerName);
     });
@@ -47,7 +50,7 @@ describe('Azure Blob Storage Operations', () => {
     it('no debe fallar si el contenedor ya existe', async () => {
       // Primera creación
       await createContainer(testContainerName);
-      
+
       // Segunda creación - no debe lanzar error
       await expect(createContainer(testContainerName)).resolves.not.toThrow();
     });
@@ -56,10 +59,15 @@ describe('Azure Blob Storage Operations', () => {
   describe('listContainers', () => {
     it('debe listar todos los contenedores', async () => {
       await createContainer(testContainerName);
-      
+
       const containers = await listContainers();
       expect(Array.isArray(containers)).toBe(true);
       expect(containers.length).toBeGreaterThan(0);
+
+      containers.forEach(container => {
+        console.log('🧰 Contenedor encontrado:', container);
+      });
+
       expect(containers).toContain(testContainerName);
     });
   });
@@ -113,14 +121,14 @@ describe('Azure Blob Storage Operations', () => {
 
     it('debe eliminar un blob exitosamente', async () => {
       await deleteBlob(testContainerName, testBlobName);
-      
+
       const blobs = await listBlobs(testContainerName);
       expect(blobs).not.toContain(testBlobName);
     });
 
     it('debe lanzar error al eliminar blob inexistente', async () => {
       await deleteBlob(testContainerName, testBlobName);
-      
+
       // Intentar eliminar nuevamente
       await expect(deleteBlob(testContainerName, testBlobName))
         .rejects.toThrow();
@@ -130,14 +138,14 @@ describe('Azure Blob Storage Operations', () => {
   describe('Operaciones con errores', () => {
     it('debe lanzar error al subir a contenedor inexistente', async () => {
       const nonExistentContainer = 'contenedor-inexistente';
-      
+
       await expect(uploadBlob(nonExistentContainer, testBlobName, testFilePath))
         .rejects.toThrow();
     });
 
     it('debe lanzar error al listar blobs de contenedor inexistente', async () => {
       const nonExistentContainer = 'contenedor-inexistente';
-      
+
       await expect(listBlobs(nonExistentContainer))
         .rejects.toThrow();
     });

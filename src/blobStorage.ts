@@ -1,15 +1,32 @@
 import { BlobServiceClient } from '@azure/storage-blob';
+// import { DefaultAzureCredential } from '@azure/identity';
+import { StorageSharedKeyCredential } from '@azure/storage-blob';
 import dotenv from 'dotenv';
 
 dotenv.config();
 
-const connectionString = process.env.AZURE_STORAGE_CONNECTION_STRING;
+export function getServiceClient(): BlobServiceClient {
+    const connectionString = process.env.AZURE_STORAGE_CONNECTION_STRING;
 
-if (!connectionString) {
-    throw new Error('AZURE_STORAGE_CONNECTION_STRING no está definida en el archivo .env');
+    if (connectionString) {
+        console.log('🔐 Conectando con Azurite (local)');
+        return BlobServiceClient.fromConnectionString(connectionString);
+    }
+
+    const accountName = process.env.AZURE_STORAGE_ACCOUNT_NAME;
+    const accountKey = process.env.AZURE_STORAGE_ACCOUNT_KEY;
+
+    if (accountName && accountKey) {
+        const sharedKeyCredential = new StorageSharedKeyCredential(accountName, accountKey);
+        const accountUrl = `https://${accountName}.blob.core.windows.net`;
+        console.log('🔐 Conectando con Azure Identity (producción)');
+        return new BlobServiceClient(accountUrl, sharedKeyCredential);
+    }
+
+    throw new Error('No hay una configuración de conexión válida para Azure Blob Storage.');
 }
 
-const blobServiceClient = BlobServiceClient.fromConnectionString(connectionString);
+const blobServiceClient = getServiceClient();
 
 
 export async function createContainer(containerName: string) {
@@ -17,11 +34,11 @@ export async function createContainer(containerName: string) {
     try {
         const createResult = await containerClient.createIfNotExists();
         const exists = await containerClient.exists();
-        
+
         if (!exists) {
             throw new Error(`No se pudo crear el contenedor ${containerName}`);
         }
-        
+
         return createResult;
     } catch (error) {
         console.error(`Error al crear contenedor ${containerName}:`, error);
